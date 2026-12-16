@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Solutions Architect (SAA-C03) Practice Simulator — CO1 & CO2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.6);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Exam Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-xs tracking-tight shadow-md shadow-blue-600/20">
+          SAA
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            AWS Solutions Architect (SAA-C03) Practice Simulator
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            50 Exam-Level Questions • 35 Single-Choice + 15 Multi-Select (CO1 & CO2)
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Scoreboard & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="text-slate-500 dark:text-slate-400">Score:</span>
+            <span id="stat-correct" class="font-bold text-emerald-600 dark:text-emerald-400">0</span>
+            <span class="text-slate-400">/</span>
+            <span id="stat-answered" class="font-semibold text-slate-700 dark:text-slate-200">0</span>
+          </div>
+          <div class="h-4 w-px bg-slate-300 dark:bg-slate-700"></div>
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500 dark:text-slate-400">Accuracy:</span>
+            <span id="stat-accuracy" class="font-bold text-blue-600 dark:text-blue-400">0%</span>
+          </div>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" type="button" aria-label="Toggle Dark Mode"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Reset Exam Button -->
+        <button id="btn-reset-open" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 transition">
+          Reset Exam
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Filter Bar -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-6 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" data-filter="all"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-white dark:bg-blue-600 dark:text-white">
+          All (<span id="count-all">50</span>)
+        </button>
+        <button type="button" data-filter="co1"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          CO1: Foundations & IAM (<span id="count-co1">22</span>)
+        </button>
+        <button type="button" data-filter="co2-compute"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          CO2: Compute (EC2/Containers) (<span id="count-co2-compute">14</span>)
+        </button>
+        <button type="button" data-filter="co2-storage"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          CO2: Storage (S3/EBS/EFS/Glacier) (<span id="count-co2-storage">14</span>)
+        </button>
+        <button type="button" data-filter="multiselect"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          Multi-Select Only (<span id="count-multiselect">15</span>)
+        </button>
+        <button type="button" data-filter="unanswered"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          Unanswered (<span id="count-unanswered">50</span>)
+        </button>
+        <button type="button" data-filter="incorrect"
+          class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+          Incorrect Review (<span id="count-incorrect">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left / Center: Active Question Card -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+        <div id="question-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm animate-fade-in">
+          <!-- Empty State -->
+          <div id="empty-state" class="hidden py-12 text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1" id="empty-title">No questions match this filter</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-5" id="empty-desc">Switch back to "All" to continue practicing.</p>
+            <button id="btn-show-all" type="button"
+              class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-sm">
+              Show All 50 Questions
+            </button>
+          </div>
+
+          <!-- Active Question Content -->
+          <div id="question-content">
+            <!-- Metadata Badges -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-blue-600/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 font-bold text-xs">
+                  Question 1 of 50
+                </span>
+                <span id="q-domain-badge" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs">
+                  CO1 • Foundations & IAM
+                </span>
+                <span id="q-type-badge" class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold text-xs">
+                  Single-Choice
+                </span>
+              </div>
+              <span id="q-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                Not Answered
+              </span>
+            </div>
+
+            <!-- Topic Subtitle -->
+            <p id="q-topic" class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
+              Topic Name
+            </p>
+
+            <!-- Scenario Question Prompt -->
+            <h2 id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 leading-relaxed mb-4">
+              Loading question...
+            </h2>
+
+            <!-- Multi-Select Instruction Banner -->
+            <div id="multiselect-instruction" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-semibold text-purple-800 dark:text-purple-300" id="multiselect-prompt-text">
+                Select TWO options, then click Check Answer.
+              </span>
+              <span class="font-bold text-purple-700 dark:text-purple-400 shrink-0" id="multiselect-counter">
+                Selected: 0 / 2
+              </span>
+            </div>
+
+            <!-- Options List -->
+            <div id="options-container" class="space-y-3">
+              <!-- Dynamically populated buttons -->
+            </div>
+
+            <!-- Multi-Select Submit Action Bar -->
+            <div id="multiselect-submit-bar" class="hidden mt-5 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-500 dark:text-slate-400" id="multiselect-hint">
+                Exact match required for full credit (SAA-C03 rules).
+              </span>
+              <button id="btn-check-multi" type="button" disabled
+                class="px-5 py-2.5 rounded-xl text-sm font-bold bg-purple-600 hover:bg-purple-700 disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm transition">
+                Check Answer
+              </button>
+            </div>
+
+            <!-- Immediate Feedback & Detailed Architectural Explanation Box -->
+            <div id="feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border transition-all animate-fade-in">
+              <div class="flex items-start gap-3">
+                <div id="feedback-icon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                  <!-- Icon injected via JS -->
+                </div>
+                <div class="flex-1">
+                  <h3 id="feedback-heading" class="text-sm sm:text-base font-bold mb-1.5">
+                    Correct!
+                  </h3>
+                  <div id="feedback-explanation" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 space-y-2">
+                    <!-- Explanation injected via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="flex items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+          <button id="btn-prev" type="button"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Previous
+          </button>
+
+          <span id="filtered-position" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+            1 / 50
+          </span>
+
+          <button id="btn-next" type="button"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm transition">
+            Next Question
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Question Navigation Grid -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Question Navigation Grid</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Click to jump</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>
+            <span>Correct (<span id="legend-correct">0</span>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>
+            <span>Incorrect (<span id="legend-incorrect">0</span>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 inline-block"></span>
+            <span>Unanswered (<span id="legend-unanswered">50</span>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9px] font-extrabold leading-none">2x/3x</span>
+            <span>Multi-Select (15)</span>
+          </div>
+        </div>
+
+        <!-- 50-Question Grid -->
+        <div id="palette-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[400px] overflow-y-auto pr-1 pt-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- SAA-C03 Passing Benchmark (72%) -->
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">SAA-C03 Passing Benchmark (72% / 720)</span>
+            <span id="benchmark-status" class="font-bold text-slate-700 dark:text-slate-300">Not Started</span>
+          </div>
+          <div class="relative w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="benchmark-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+            <!-- 72% target marker -->
+            <div class="absolute top-0 bottom-0 w-0.5 bg-slate-900 dark:bg-white opacity-60" style="left: 72%" title="72% Passing Score"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">
+            Target: at least 36/50 correct answers (72%).
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-xl animate-fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Reset Exam Progress?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        This will clear all 50 single-choice and multi-select responses and reset your score to 0/50.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="btn-reset-cancel" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+          Cancel
+        </button>
+        <button id="btn-reset-confirm" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          Yes, Reset Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 50 High-Difficulty SAA-C03 Scenario Questions
+     * Domain Breakdown:
+     * - CO1 (co1): 22 Questions (Q1–Q22) — Cloud Foundations, Global Infrastructure, Shared Responsibility, AWS IAM
+     * - CO2 Compute (co2-compute): 14 Questions (Q23–Q36) — EC2, Instance Types, Pricing Models, Elastic IP, Elastic Beanstalk, ECS, EKS, Fargate
+     * - CO2 Storage (co2-storage): 14 Questions (Q37–Q50) — S3, S3 Storage Classes, S3 Lifecycle Policies, EBS, Glacier, EFS
+     * Format Breakdown:
+     * - 35 Single-Choice (type: 'single', 4 options A–D)
+     * - 15 Multi-Select (type: 'multi', 5 options A–E, requiredCount: 2 or 3)
+     */
+    const QUESTIONS = [
+      // =========================================================================
+      // CO1: AWS CLOUD FOUNDATIONS, GLOBAL INFRASTRUCTURE, SHARED RESPONSIBILITY & IAM (22 Questions)
+      // =========================================================================
+      {
+        id: 1,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Global Infrastructure — Regions & Availability Zones",
+        question: "A financial services firm is designing a synchronous two-node relational database cluster in AWS. The architecture requires sub-10 millisecond network latency between the primary and standby database nodes while ensuring complete isolation from localized power outages, cooling failures, or flooding. How should a solutions architect deploy the database nodes?",
+        options: [
+          "Deploy both nodes in the same Availability Zone inside separate private subnets to minimize latency.",
+          "Deploy the primary node in us-east-1 and the standby node in us-west-2 using cross-Region peering.",
+          "Deploy the primary and standby nodes in two different Availability Zones within the same AWS Region.",
+          "Deploy the primary node in an AWS Region and the standby node in an AWS Edge Location."
+        ],
+        answers: [2],
+        explanation: "Availability Zones within the same AWS Region are physically separated by meaningful distance (up to 100 km) with independent power, cooling, and physical security, yet interconnected via high-bandwidth, ultra-low-latency private fiber (<10 ms) ideal for synchronous replication. Same-AZ deployment lacks facility fault isolation (A), cross-Region latency is too high for synchronous writes (B), and Edge Locations do not host relational database clusters (D)."
+      },
+      {
+        id: 2,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 2,
+        topic: "AWS Shared Responsibility Model",
+        question: "A healthcare company migrates an on-premises PostgreSQL database onto a self-managed Amazon EC2 instance running Ubuntu Linux. Under the AWS Shared Responsibility Model, which TWO security tasks remain strictly the responsibility of the customer? (Select TWO.)",
+        options: [
+          "Applying security patches to the Ubuntu guest operating system and PostgreSQL engine.",
+          "Maintaining physical biometric access controls and video surveillance at the AWS data center.",
+          "Configuring EC2 Security Group ingress rules and encrypting patient records inside the database.",
+          "Replacing failed physical NVMe storage drives and patching the underlying EC2 hypervisor.",
+          "Decommissioning and sanitizing retired physical storage media before it leaves AWS facilities."
+        ],
+        answers: [0, 2],
+        explanation: "For IaaS workloads like Amazon EC2, the customer is responsible for 'Security IN the Cloud,' which includes patching the guest OS and database software (A) as well as configuring Security Groups and encrypting application data (C). Physical data center access (B), underlying hypervisor/hardware maintenance (D), and physical media sanitization (E) are 'Security OF the Cloud' managed by AWS."
+      },
+      {
+        id: 3,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — IAM Roles vs. Access Keys",
+        question: "An application running on an Amazon EC2 instance needs to read and write objects in a private Amazon S3 bucket. A junior engineer proposes embedding an IAM user's long-term Access Key ID and Secret Access Key inside the application's configuration file. Which approach follows AWS IAM security best practices?",
+        options: [
+          "Store the IAM user's access keys in an encrypted file on the root EBS volume and restrict file permissions to root.",
+          "Create an IAM Role with an S3 permissions policy, attach it to an EC2 Instance Profile, and let the AWS SDK retrieve temporary credentials automatically.",
+          "Use the AWS account root user's access keys so the EC2 instance never encounters permission errors.",
+          "Pass the IAM user's access keys through EC2 User Data environment variables at launch."
+        ],
+        answers: [1],
+        explanation: "Attaching an IAM Role (via an Instance Profile) to an EC2 instance allows the AWS SDK to automatically fetch and rotate short-lived temporary credentials from the Instance Metadata Service (IMDSv2), completely eliminating hardcoded long-term credentials (A, D). Using root user access keys (C) violates the most critical IAM security rule."
+      },
+      {
+        id: 4,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Policy Evaluation Logic",
+        question: "An IAM user belongs to two IAM groups: 'Developers' and 'Auditors'. The 'Developers' group has an identity-based policy granting 's3:*' on all resources. The 'Auditors' group has an identity-based policy with an explicit 'Deny' on 's3:DeleteBucket' and 's3:DeleteObject'. What happens when this user attempts to call 's3:DeleteObject'?",
+        options: [
+          "The request is allowed because 's3:*' in the Developers policy grants full S3 permissions.",
+          "The request is denied because an explicit Deny in any applicable policy always overrides an Allow.",
+          "The request is allowed only if the user enables Multi-Factor Authentication (MFA).",
+          "AWS evaluates whichever IAM group was attached to the user most recently."
+        ],
+        answers: [1],
+        explanation: "In AWS IAM policy evaluation logic, all requests start with an implicit deny, an explicit Allow overrides an implicit deny, and an explicit Deny ALWAYS overrides any Allow across all policies. Policy attachment order (D) does not matter, and MFA (C) does not bypass an explicit Deny."
+      },
+      {
+        id: 5,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 3,
+        topic: "AWS IAM Best Practices",
+        question: "A company has just created a new production AWS account and wants to harden its identity perimeter before onboarding engineers. Which THREE actions align with official AWS IAM best practices? (Select THREE.)",
+        options: [
+          "Enable Multi-Factor Authentication (MFA) on the AWS account root user and lock away its credentials.",
+          "Create a shared 'Admin' IAM user with a single password that senior engineers rotate monthly.",
+          "Create individual IAM users or federate via IAM Identity Center, and assign permissions through IAM Groups rather than directly to users.",
+          "Apply the principle of least privilege by granting only the specific actions and resources required for each job function.",
+          "Generate root user access keys so automated CI/CD pipelines can provision infrastructure without permission blocks."
+        ],
+        answers: [0, 2, 3],
+        explanation: "AWS IAM best practices require enabling MFA on the root user and avoiding its daily use (A), managing permissions via IAM Groups or federation rather than per-user inline policies (C), and enforcing least-privilege access (D). Sharing credentials (B) breaks auditability, and creating root access keys (E) exposes the account to total compromise."
+      },
+      {
+        id: 6,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Global Infrastructure — Local Zones vs. Edge Locations",
+        question: "A video post-production studio in Los Angeles is migrating its non-linear 4K video editing workstations to AWS. Artists require single-digit millisecond latency between their studio monitors and the GPU-accelerated EC2 instances rendering frames, while the nearest full AWS Region is in Oregon (us-west-2). Which AWS infrastructure feature satisfies this requirement?",
+        options: [
+          "Amazon CloudFront Edge Locations",
+          "AWS Local Zones",
+          "AWS Global Accelerator",
+          "Amazon S3 Transfer Acceleration"
+        ],
+        answers: [1],
+        explanation: "AWS Local Zones place core compute (EC2), storage (EBS), and database services directly inside major metropolitan areas (such as Los Angeles) to deliver single-digit millisecond latency to local end users. Edge Locations (A) cache static/streaming content rather than running general-purpose EC2 GPU workstations, while Global Accelerator (C) and S3 Transfer Acceleration (D) optimize transit over the AWS backbone but cannot overcome speed-of-light distance to Oregon."
+      },
+      {
+        id: 7,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Cross-Account Access",
+        question: "An enterprise maintains separate AWS accounts for 'Development' and 'Production'. A senior CI/CD service in the Development account needs temporary permissions to deploy artifacts into an S3 bucket in the Production account without creating permanent IAM users in Production. What is the most secure architecture?",
+        options: [
+          "Create an IAM Role in the Production account with a trust policy trusting the Development account, and use AWS STS 'AssumeRole' to obtain temporary credentials.",
+          "Create an IAM User in the Production account, generate long-term access keys, and store them in the Development account.",
+          "Share the Production AWS account root credentials securely with the Development CI/CD pipeline.",
+          "Attach an IAM Group from the Development account directly to the S3 bucket in the Production account."
+        ],
+        answers: [0],
+        explanation: "Cross-account access in AWS is designed around IAM Roles and AWS Security Token Service (STS). Creating a role in the target (Production) account that trusts the source (Development) account issues short-lived temporary credentials via sts:AssumeRole without duplicating users or managing long-term keys (B, C). IAM Groups cannot be attached across accounts as bucket principals (D)."
+      },
+      {
+        id: 8,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "Cloud Computing Economics & Foundations",
+        question: "A retail company is migrating from an on-premises data center where it previously purchased peak-capacity servers every three years to support holiday traffic spikes. By moving to AWS and using Auto Scaling, which TWO financial and operational shifts occur primarily?",
+        options: [
+          "Trading variable operational expense (OpEx) for fixed capital expense (CapEx).",
+          "Eliminating capacity guesswork by scaling infrastructure dynamically on demand while converting CapEx to OpEx.",
+          "Transferring all application-level encryption and IAM user management responsibilities to AWS.",
+          "Locking compute pricing to a single fixed monthly rate regardless of traffic volume."
+        ],
+        answers: [1],
+        explanation: "Two core advantages of AWS cloud computing are trading upfront capital expense (CapEx) for pay-as-you-go variable expense (OpEx) and stopping capacity guesswork by scaling up and down dynamically. Option A reverses CapEx/OpEx, Option C violates the Shared Responsibility Model, and Option D describes rigid fixed billing rather than elastic consumption."
+      },
+      {
+        id: 9,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 2,
+        topic: "AWS IAM — Policy Types & Permission Boundaries",
+        question: "A security architect wants to delegate the ability for team leads to create new IAM roles for their microservices, while strictly preventing any team lead from creating a role that grants AdministratorAccess or modifies IAM permissions (privilege escalation). Which TWO IAM mechanisms should be combined to enforce this? (Select TWO.)",
+        options: [
+          "Attach an IAM Permissions Boundary to every role created by the team leads, capping maximum effective permissions to allowed application services.",
+          "Grant team leads 'iam:CreateRole' with a Condition key requiring the specified Permissions Boundary to be attached.",
+          "Rely on IAM Groups to automatically strip AdministratorAccess from any newly created role.",
+          "Enable S3 Versioning on the IAM policy bucket to roll back unauthorized privilege escalations.",
+          "Assign all team leads the AWS account root user password so they can audit each other's roles."
+        ],
+        answers: [0, 1],
+        explanation: "An IAM Permissions Boundary uses a managed policy to set the maximum permissions an identity-based policy can grant to an IAM entity (A). Enforcing this via an IAM Condition key ('iam:PermissionsBoundary') on 'iam:CreateRole' (B) prevents delegated administrators from escalating privileges. IAM Groups cannot attach to roles (C), and S3 versioning (D) does not govern IAM evaluation."
+      },
+      {
+        id: 10,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Global Infrastructure — Region Selection Criteria",
+        question: "A multinational pharmaceutical company is deploying a clinical trial platform in AWS. The architecture must satisfy strict European GDPR data sovereignty mandates, minimize latency for researchers in Berlin, and leverage Amazon Bedrock and AWS Local Zones. Which combination of factors is the architect evaluating?",
+        options: [
+          "Compliance requirements, proximity to end users (latency), and regional AWS service availability.",
+          "Edge Location cache hit ratios, IAM password policies, and EBS snapshot compression.",
+          "S3 bucket naming uniqueness, root user MFA status, and EC2 Spot interruption rates.",
+          "AWS CloudShell availability, PuTTY key formats, and Elastic IP quotas."
+        ],
+        answers: [0],
+        explanation: "Choosing an AWS Region is governed by four core architectural pillars: data governance/regulatory compliance (e.g., GDPR in eu-central-1 Frankfurt), proximity to customers for low latency, availability of required AWS services in that Region, and regional pricing differences."
+      },
+      {
+        id: 11,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Identity-Based vs. Resource-Based Policies",
+        question: "A partner company in AWS Account B needs read-only access to specific log files stored in an Amazon S3 bucket owned by AWS Account A. The security team in Account A prefers not to create an IAM role for Account B to assume, and instead wants to define access directly on the bucket itself. Which IAM construct achieves this?",
+        options: [
+          "An inline identity-based policy attached to an IAM Group in Account A.",
+          "An S3 bucket policy (resource-based policy) in Account A specifying Account B's principal ARN.",
+          "An EC2 Instance Profile attached to the S3 bucket.",
+          "An AWS IAM password policy configured in Account B."
+        ],
+        answers: [1],
+        explanation: "Resource-based policies (such as S3 bucket policies) are attached directly to a resource and include a 'Principal' element, allowing cross-account access to be granted directly without requiring cross-account role assumption. Identity-based policies (A) do not have a Principal element."
+      },
+      {
+        id: 12,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Shared Responsibility Model — Managed Services (RDS / S3)",
+        question: "A startup migrates from self-managed MySQL on Amazon EC2 to Amazon RDS for MySQL (Multi-AZ). How does the division of responsibility change under the AWS Shared Responsibility Model?",
+        options: [
+          "AWS now manages operating system patching, database engine patching, and automated hardware failover, while the customer still manages database schema, user permissions, and encryption configuration.",
+          "The customer remains responsible for patching the underlying Linux OS on the RDS instances, while AWS manages the SQL table schemas.",
+          "AWS assumes 100% responsibility for both database infrastructure and application-level SQL injection prevention.",
+          "There is no change in responsibility between EC2 and Amazon RDS."
+        ],
+        answers: [0],
+        explanation: "With managed services like Amazon RDS, AWS takes over underlying OS installation/patching, database software patching, and automated backups/failover. However, the customer remains responsible for data classification, encryption settings, firewall/Security Group rules, and database-level user/schema management."
+      },
+      {
+        id: 13,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 2,
+        topic: "AWS IAM — Policy Conditions & MFA Enforcement",
+        question: "A compliance officer mandates that IAM users in the 'ProductionOps' group must authenticate with Multi-Factor Authentication (MFA) before they are permitted to terminate EC2 instances or delete EBS volumes. Which TWO policy elements must be configured to enforce this rule? (Select TWO.)",
+        options: [
+          "Add an explicit 'Deny' statement for 'ec2:TerminateInstances' and 'ec2:DeleteVolume' when the condition 'BoolIfExists: {\"aws:MultiFactorAuthPresent\": \"false\"}' is met.",
+          "Ensure the IAM users also have an 'Allow' permission for the EC2/EBS actions so MFA-authenticated sessions can execute them.",
+          "Configure an S3 Lifecycle rule to expire unauthenticated API calls after 24 hours.",
+          "Disable AWS CloudTrail so MFA tokens are not logged in plain text.",
+          "Attach the IAM users directly to an EC2 Instance Profile."
+        ],
+        answers: [0, 1],
+        explanation: "To enforce MFA in IAM, you combine an Allow policy for the required actions (B) with a Deny policy conditioned on 'aws:MultiFactorAuthPresent' being false via 'BoolIfExists' (A)—because long-term API keys without temporary STS session tokens lack the 'aws:MultiFactorAuthPresent' key altogether."
+      },
+      {
+        id: 14,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Auditing & Credential Hygiene",
+        question: "During a quarterly security review, an auditor asks for a downloadable CSV report listing all IAM users in the account along with the status of their passwords, access keys, rotation dates, and MFA devices. Which IAM tool generates this exact report?",
+        options: [
+          "IAM Access Analyzer",
+          "IAM Credential Report",
+          "AWS CloudShell",
+          "AWS Systems Manager Session Manager"
+        ],
+        answers: [1],
+        explanation: "The IAM Credential Report generates and downloads a CSV file listing all users in your account and the status of their various credentials (passwords, access keys, MFA devices, and last-used timestamps). IAM Access Analyzer (A) identifies resources shared with external entities."
+      },
+      {
+        id: 15,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — IAM Access Analyzer",
+        question: "A security engineer wants to continuously audit an AWS account to detect any Amazon S3 buckets, IAM roles, or KMS keys that have policies accidentally granting access to external AWS accounts or the public internet. Which AWS capability should the engineer enable?",
+        options: [
+          "AWS IAM Access Analyzer",
+          "AWS Elastic Beanstalk Health Reporting",
+          "Amazon EBS Fast Snapshot Restore",
+          "AWS IAM Password Policy"
+        ],
+        answers: [0],
+        explanation: "AWS IAM Access Analyzer uses automated reasoning (mathematical logic) to analyze resource-based policies and identify resources shared with external principals outside your zone of trust."
+      },
+      {
+        id: 16,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Global Infrastructure — Outposts & Hybrid Cloud",
+        question: "A manufacturing plant operates automated robotic assembly lines that must communicate with local compute and storage servers with sub-millisecond latency on the factory floor, while using the exact same AWS APIs, EC2 instance types, and IAM controls as their cloud workloads. Which AWS offering delivers this?",
+        options: [
+          "AWS Outposts",
+          "Amazon CloudFront",
+          "AWS Snowcone",
+          "Amazon S3 Glacier Flexible Retrieval"
+        ],
+        answers: [0],
+        explanation: "AWS Outposts brings native AWS infrastructure, services, APIs, and management tools directly to virtually any on-premises data center or facility for workloads requiring ultra-low latency or local data processing."
+      },
+      {
+        id: 17,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 2,
+        topic: "AWS IAM — Federation & Temporary Credentials",
+        question: "An enterprise with 4,000 employees uses an on-premises Active Directory (SAML 2.0) identity provider and wants employees to log into the AWS Management Console using their existing corporate credentials without creating 4,000 individual IAM users. Which TWO AWS services or features support this architecture? (Select TWO.)",
+        options: [
+          "AWS IAM Identity Center (formerly AWS Single Sign-On) integrated with the corporate identity provider.",
+          "IAM SAML 2.0 Identity Provider federation mapped to IAM Roles via AWS STS.",
+          "Creating 4,000 IAM users and synchronizing passwords hourly via a Lambda function.",
+          "Sharing a single IAM Group password across each corporate department.",
+          "Using Amazon EFS access points to authenticate SAML assertions."
+        ],
+        answers: [0, 1],
+        explanation: "Both AWS IAM Identity Center (A) and direct IAM SAML 2.0 federation assuming IAM Roles via STS (B) allow workforce users to authenticate with corporate credentials and receive temporary AWS credentials without creating individual IAM users."
+      },
+      {
+        id: 18,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Managed Policies vs. Inline Policies",
+        question: "A cloud governance team wants to maintain a standardized set of permissions for 'ReadOnlyDatabaseAdmin' across 25 IAM groups, ensuring that when a new read-only RDS API is released, updating the policy once immediately updates permissions for all 25 groups with version rollback support. Which policy type should they use?",
+        options: [
+          "Customer Managed Policy",
+          "Inline Policy",
+          "Resource-Based ACL",
+          "EC2 Security Group Policy"
+        ],
+        answers: [0],
+        explanation: "Customer Managed Policies are standalone identity-based policies that can be attached to multiple IAM users, groups, or roles, centrally updated in one place, and retain up to 5 versions for easy rollback. Inline policies (B) have a strict 1:1 relationship with a single identity and lack versioning."
+      },
+      {
+        id: 19,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Cloud Foundations — Deployment Models & Agility",
+        question: "A global gaming company wants to test a major multiplayer expansion pack in 4 AWS Regions simultaneously for 48 hours with 10,000 simulated bots, and then tear down the entire test infrastructure immediately after collecting telemetry. Which cloud computing capability makes this cost-effective?",
+        options: [
+          "On-demand provisioning combined with elastic scale-down and pay-per-use termination.",
+          "Purchasing 3-year All Upfront Reserved Instances for the 48-hour test.",
+          "Deploying physical servers into colocation cages across 4 continents.",
+          "Storing all bot state in S3 Glacier Deep Archive during active gameplay."
+        ],
+        answers: [0],
+        explanation: "On-demand self-service and rapid elasticity allow teams to spin up massive global test environments in minutes and terminate them completely after 48 hours, paying only for the exact hours consumed."
+      },
+      {
+        id: 20,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Root User Restrictions",
+        question: "Which task in an AWS account genuinely requires logging in as the AWS account root user rather than an IAM user with AdministratorAccess?",
+        options: [
+          "Launching an Amazon EKS cluster and configuring worker node groups.",
+          "Creating S3 buckets with server-side KMS encryption and lifecycle policies.",
+          "Closing the AWS account or changing the AWS Support plan.",
+          "Creating new IAM Roles and attaching AWS Managed Policies."
+        ],
+        answers: [2],
+        explanation: "Only a tiny handful of account-level actions require the root user—including closing an AWS account, changing the AWS Support plan, modifying root account email/password, and restoring IAM user permissions if all admins are locked out."
+      },
+      {
+        id: 21,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "multi",
+        requiredCount: 2,
+        topic: "AWS Global Infrastructure — Resilience & Fault Tolerance",
+        question: "An e-commerce architect is designing a stateless web tier that must survive the complete loss of a single data center facility while automatically routing user traffic around unhealthy endpoints. Which TWO architectural decisions satisfy this goal? (Select TWO.)",
+        options: [
+          "Deploy Amazon EC2 instances inside an Auto Scaling group spanning at least two Availability Zones within the Region.",
+          "Place an Application Load Balancer (ALB) across those same Availability Zones to perform health checks and distribute traffic.",
+          "Deploy all EC2 instances inside a single Availability Zone using Placement Groups (Cluster strategy).",
+          "Assign a single Elastic IP address directly to one primary EC2 instance without a load balancer.",
+          "Host the live dynamic checkout API inside an Amazon CloudFront Edge Location."
+        ],
+        answers: [0, 1],
+        explanation: "Distributing EC2 instances via an Auto Scaling group across multiple AZs (A) behind a Multi-AZ Application Load Balancer (B) ensures facility-level fault tolerance and automatic traffic rerouting if an AZ fails. Cluster placement groups (C) pack instances into the same AZ/rack, and a single EC2 instance (D) is a single point of failure."
+      },
+      {
+        id: 22,
+        domain: "co1",
+        domainLabel: "CO1 • Foundations & IAM",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS IAM — Least Privilege & IAM Policy Simulator",
+        question: "Before rolling out a tightened IAM policy to a production engineering team, a solutions architect wants to test whether the new JSON policy allows 'ec2:RunInstances' on 't3.medium' while blocking 'ec2:RunInstances' on 'p4d.24xlarge' without actually launching any instances. Which tool should the architect use?",
+        options: [
+          "IAM Policy Simulator",
+          "AWS CloudShell",
+          "Amazon EC2 Instance Connect",
+          "AWS Trusted Advisor"
+        ],
+        answers: [0],
+        explanation: "The IAM Policy Simulator lets you test and troubleshoot identity-based and resource-based IAM policies by simulating API actions and condition keys without executing real calls in your environment."
+      },
+
+      // =========================================================================
+      // CO2: COMPUTE — EC2, INSTANCE TYPES, PRICING, ELASTIC IP, BEANSTALK, ECS, EKS, FARGATE (14 Questions)
+      // =========================================================================
+      {
+        id: 23,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "EC2 Pricing Models — Savings Plans vs. Reserved Instances",
+        question: "A SaaS company runs a baseline compute workload 24/7 for 3 years. Currently it uses c5.xlarge EC2 instances in us-east-1, but within 12 months the engineering team plans to migrate parts of the workload to m6i instances in eu-west-1 and containerize other services onto AWS Fargate. Which EC2 pricing model maximizes discount savings while accommodating these architectural changes?",
+        options: [
+          "Standard Reserved Instances (3-year, All Upfront)",
+          "Compute Savings Plans (3-year commitment)",
+          "EC2 Spot Instances",
+          "Zonal Reserved Instances"
+        ],
+        answers: [1],
+        explanation: "Compute Savings Plans provide up to 66% savings and automatically apply across any EC2 instance family, size, Availability Zone, Region, OS, or tenancy—and also extend seamlessly to AWS Fargate and AWS Lambda. Standard/Zonal RIs (A, D) lock you into specific instance families and Regions."
+      },
+      {
+        id: 24,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "Elastic IP Addresses",
+        question: "A legacy partner firewall requires whitelisting a single static public IPv4 address for an outbound integration server running on Amazon EC2. During maintenance, the EC2 instance must occasionally be stopped and restarted, or replaced by a standby instance in another Availability Zone within the same Region. How should the architect maintain the exact same public IPv4 address?",
+        options: [
+          "Rely on the default auto-assigned public IPv4 address, as it never changes during stop/start cycles.",
+          "Allocate an Elastic IP (EIP) address and associate it with the EC2 instance, remapping it to the replacement instance if failover occurs.",
+          "Assign a private RFC 1918 IPv4 address and route it directly over the public internet.",
+          "Create an Amazon EFS mount target to preserve the EC2 instance's public IPv4 address."
+        ],
+        answers: [1],
+        explanation: "An Elastic IP (EIP) is a static, public IPv4 address allocated to your AWS account in a specific Region. Unlike default public IPs (which are released when an instance stops), an EIP persists across stop/start cycles and can be rapidly re-associated with another instance in the same Region."
+      },
+      {
+        id: 25,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Amazon ECS & AWS Fargate",
+        question: "A retail company is containerizing its order-processing microservices using Amazon ECS. The operations team has zero desire to provision, patch, or scale underlying EC2 virtual machines, and wants each container task to receive its own isolated ENI and pay strictly for the vCPU and memory requested per task. Which TWO architectural choices apply? (Select TWO.)",
+        options: [
+          "Choose the AWS Fargate launch type for the Amazon ECS tasks.",
+          "Configure the ECS service with 'awsvpc' network mode so every Fargate task gets a dedicated Elastic Network Interface (ENI).",
+          "Choose the Amazon EC2 launch type and manually manage an Auto Scaling group of t3.large instances.",
+          "Install Docker Engine manually onto an Amazon S3 bucket.",
+          "Use Elastic Beanstalk Worker Tier to manage Kubernetes control plane nodes."
+        ],
+        answers: [0, 1],
+        explanation: "AWS Fargate (A) is a serverless compute engine for containers (ECS and EKS) that removes all EC2 server management. Fargate tasks use the 'awsvpc' network mode (B), giving each task its own dedicated ENI and Security Group."
+      },
+      {
+        id: 26,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon EKS vs. Amazon ECS",
+        question: "An enterprise has standardized on open-source Kubernetes across its on-premises data centers and multi-cloud environments, relying heavily on existing Helm charts, Custom Resource Definitions (CRDs), and standard 'kubectl' tooling. They want to migrate these containerized workloads to AWS with minimal refactoring while offloading Kubernetes control plane (etcd and API server) management to AWS. Which service should they choose?",
+        options: [
+          "Amazon Elastic Kubernetes Service (Amazon EKS)",
+          "AWS Elastic Beanstalk",
+          "Amazon EC2 Dedicated Hosts",
+          "Amazon S3 Static Website Hosting"
+        ],
+        answers: [0],
+        explanation: "Amazon EKS is a managed Kubernetes service that runs an upstream-certified Kubernetes control plane across multiple Availability Zones, allowing teams to use standard Kubernetes APIs, Helm charts, CRDs, and kubectl without managing master nodes."
+      },
+      {
+        id: 27,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "EC2 Instance Types",
+        question: "A quantitative hedge fund is building a real-time risk analytics engine that holds a 1.5 TB dataset entirely in RAM for sub-millisecond lookups, paired with a high-frequency batch Monte Carlo simulation cluster that is purely CPU-bound. Which EC2 instance families should be chosen for the in-memory engine and the CPU-bound simulation respectively?",
+        options: [
+          "Memory Optimized (R/X family) for the in-memory engine; Compute Optimized (C family) for the CPU-bound simulation.",
+          "Storage Optimized (I family) for the in-memory engine; General Purpose (T family) for the CPU-bound simulation.",
+          "Compute Optimized (C family) for the in-memory engine; Memory Optimized (R family) for the CPU-bound simulation.",
+          "Accelerated Computing (G family) for the in-memory engine; Cold HDD (sc1) for the CPU-bound simulation."
+        ],
+        answers: [0],
+        explanation: "Memory Optimized instances (R6i, X2idn) deliver high RAM-to-vCPU ratios for large in-memory caches and analytics, while Compute Optimized instances (C6i, C7g) offer high-performance processors ideal for CPU-bound batch modeling and HPC."
+      },
+      {
+        id: 28,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Elastic Beanstalk — Deployment & Management",
+        question: "A startup has a Python Django web application and wants a managed PaaS solution that automatically provisions an Application Load Balancer, Auto Scaling group, EC2 instances, and CloudWatch health monitoring, while still allowing engineers to SSH into the underlying EC2 instances or customize '.ebextensions' when necessary. Which service fits best?",
+        options: [
+          "AWS Elastic Beanstalk",
+          "AWS Fargate",
+          "AWS Lambda",
+          "Amazon CloudFront"
+        ],
+        answers: [0],
+        explanation: "AWS Elastic Beanstalk orchestrates capacity provisioning, load balancing, auto scaling, and application health monitoring for web apps while retaining full visibility and control over the underlying EC2 instances (unlike Fargate or Lambda)."
+      },
+      {
+        id: 29,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "multi",
+        requiredCount: 2,
+        topic: "EC2 Pricing Models — Spot Instances",
+        question: "A genomics research institute processes 500,000 independent DNA sequence alignment jobs nightly. Each job takes 4 minutes, writes its output to Amazon S3 upon completion, and can be safely restarted if interrupted. The institute wants to cut EC2 compute costs by up to 85% while maintaining high throughput. Which TWO practices should the architect implement? (Select TWO.)",
+        options: [
+          "Use EC2 Spot Instances inside an Auto Scaling group or EC2 Fleet.",
+          "Configure a diversified Spot allocation strategy (e.g., 'price-capacity-optimized') across multiple EC2 instance types and Availability Zones.",
+          "Purchase 3-year Dedicated Hosts to prevent any Spot interruptions.",
+          "Store intermediate alignment state only in ephemeral EC2 instance store memory without checkpointing to S3.",
+          "Restrict the Spot Fleet to a single instance size in a single Availability Zone."
+        ],
+        answers: [0, 1],
+        explanation: "EC2 Spot Instances (A) offer up to 90% savings for stateless, fault-tolerant batch workloads. Diversifying across multiple instance types and AZs using 'price-capacity-optimized' (B) minimizes interruption likelihood and maximizes available spare capacity, whereas restricting to a single instance type/AZ (E) increases interruption risk."
+      },
+      {
+        id: 30,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "AWS Elastic Beanstalk — Deployment Policies",
+        question: "An engineering team deploys updates to a critical customer portal on AWS Elastic Beanstalk. They require zero downtime during deployments, zero reduction in serving capacity during the rollout, and the ability to perform an instantaneous rollback without altering existing production instances in-place. Which Elastic Beanstalk deployment policy should they select?",
+        options: [
+          "All at once",
+          "Rolling",
+          "Immutable (or Blue/Green)",
+          "Single-instance in-place"
+        ],
+        answers: [2],
+        explanation: "Immutable deployments launch a full set of new instances in a separate Auto Scaling group alongside the existing fleet, verify health checks, cut traffic over, and terminate the old instances—guaranteeing zero downtime, 100% capacity, and instant rollback. 'All at once' (A) causes downtime, and 'Rolling' (B) temporarily reduces capacity."
+      },
+      {
+        id: 31,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon EKS + AWS Fargate",
+        question: "A platform engineering team runs Amazon EKS for Kubernetes orchestration. For predictable core services they run managed EC2 node groups, while for spiky, short-lived batch pods they want serverless pod execution without provisioning worker nodes. How can they achieve this within the same EKS cluster?",
+        options: [
+          "Create an AWS Fargate profile in the EKS cluster matching the namespace and labels of the batch pods.",
+          "Attach an Elastic IP address to each Kubernetes pod.",
+          "Migrate the batch pods to Amazon S3 Glacier Instant Retrieval.",
+          "Deploy an Amazon EFS file system as the Kubernetes control plane."
+        ],
+        answers: [0],
+        explanation: "Amazon EKS natively supports AWS Fargate via Fargate Profiles. Any pod matching the specified namespace and Kubernetes labels in a Fargate Profile is automatically scheduled onto serverless Fargate compute without requiring EC2 worker nodes."
+      },
+      {
+        id: 32,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "EC2 Pricing Models — Dedicated Hosts vs. Dedicated Instances",
+        question: "A corporation holds existing Windows Server and SQL Server Enterprise licenses governed by strict Bring Your Own License (BYOL) terms that count physical processor sockets and cores, and require binding the license to a specific physical server for at least 90 days. Which EC2 tenancy option satisfies these compliance rules?",
+        options: [
+          "EC2 Dedicated Hosts",
+          "EC2 Dedicated Instances",
+          "EC2 On-Demand Instances (Default Shared Tenancy)",
+          "EC2 Spot Instances"
+        ],
+        answers: [0],
+        explanation: "EC2 Dedicated Hosts give you full visibility and control over physical server sockets, cores, and Host ID affinity, which is mandatory for per-socket/per-core BYOL licensing. Dedicated Instances (B) isolate hardware at the AWS account level but do not expose physical socket/core counts or preserve host affinity across stop/start."
+      },
+      {
+        id: 33,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Amazon EC2 Instance Types — Burstable vs. Storage Optimized",
+        question: "An architect is selecting EC2 instance types for two distinct workloads: (1) a low-traffic internal staging web server that sits idle 90% of the day with occasional traffic bursts, and (2) a distributed NoSQL database requiring millions of ultra-low-latency local NVMe IOPS. Which TWO EC2 instance families match these workloads? (Select TWO.)",
+        options: [
+          "Burstable Performance (T3 / T4g family) for the staging web server.",
+          "Storage Optimized (I3 / I4i family) with local NVMe SSD instance store for the distributed NoSQL database.",
+          "Memory Optimized (X2gd family) for the low-traffic staging server.",
+          "Accelerated Computing (P4d family) for the staging web server.",
+          "Compute Optimized (C5 family) for petabyte-scale local NVMe storage."
+        ],
+        answers: [0, 1],
+        explanation: "Burstable T-series instances (A) accumulate CPU credits during idle periods and spend them during bursts, making them highly economical for staging servers. Storage Optimized I-series instances (B) provide high-speed local NVMe SSDs engineered for very high random IOPS databases."
+      },
+      {
+        id: 34,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "Elastic IP Billing & Quota Best Practices",
+        question: "During a FinOps cost audit, a cloud engineer notices recurring monthly charges for five Elastic IP addresses allocated in us-east-1. Upon inspection, two EIPs are attached to running EC2 instances, one is attached to a stopped EC2 instance, and two are completely unassociated. Which Elastic IP addresses incur hourly charges on AWS?",
+        options: [
+          "Only the two EIPs attached to running EC2 instances.",
+          "All five Elastic IP addresses, regardless of whether they are associated or running.",
+          "The EIP attached to the stopped EC2 instance and the two unassociated EIPs (plus public IPv4 address charges).",
+          "None, because Elastic IP addresses are always free of charge in all states."
+        ],
+        answers: [2],
+        explanation: "AWS charges for Elastic IP addresses that are unassociated or associated with a stopped instance to discourage hoarding scarce public IPv4 addresses (and also charges an hourly rate for all in-use public IPv4 addresses). Releasing unused EIPs immediately eliminates idle EIP charges."
+      },
+      {
+        id: 35,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon ECS — IAM Task Roles",
+        question: "An Amazon ECS cluster hosts two different microservices on the same EC2 container host: 'OrderService' needs write access to DynamoDB, while 'CatalogService' only needs read access to Amazon S3. How should an architect enforce least-privilege IAM permissions per microservice?",
+        options: [
+          "Assign a distinct IAM Task Role to each ECS Task Definition so each container receives isolated credentials.",
+          "Grant both DynamoDB write and S3 read permissions to the underlying EC2 Instance Profile.",
+          "Hardcode different IAM user access keys into each Docker image Dockerfile.",
+          "Run both containers under the AWS account root user."
+        ],
+        answers: [0],
+        explanation: "ECS Task Roles allow you to assign granular, least-privilege IAM roles to each individual Task Definition rather than sharing overly broad permissions via the host EC2 Instance Profile (B)."
+      },
+      {
+        id: 36,
+        domain: "co2-compute",
+        domainLabel: "CO2 • Compute",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Compute Service Selection — ECS/Fargate vs. EC2 vs. Elastic Beanstalk",
+        question: "A media company is migrating a monolithic Java web application and a suite of stateless Python microservice APIs to AWS. They want minimal infrastructure maintenance for both, without rewriting the Java monolith into containers yet. Which TWO compute services best match these two workloads? (Select TWO.)",
+        options: [
+          "Deploy the monolithic Java web application on AWS Elastic Beanstalk.",
+          "Deploy the containerized Python microservice APIs on Amazon ECS with AWS Fargate.",
+          "Deploy the Java monolith onto S3 Glacier Deep Archive.",
+          "Deploy the Python microservices onto EC2 Dedicated Hosts with manual OS patching.",
+          "Use Elastic IP addresses as load balancers for the Python containers."
+        ],
+        answers: [0, 1],
+        explanation: "AWS Elastic Beanstalk (A) is ideal for deploying traditional web applications (Java, .NET, Python, Node.js) with managed scaling and load balancing without containerization, while Amazon ECS on AWS Fargate (B) provides serverless container orchestration for microservices."
+      },
+
+      // =========================================================================
+      // CO2: STORAGE — S3, S3 STORAGE CLASSES, LIFECYCLE POLICIES, EBS, GLACIER, EFS (14 Questions)
+      // =========================================================================
+      {
+        id: 37,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Storage Classes — Intelligent-Tiering vs. Standard-IA",
+        question: "A genomics platform stores 400 TB of sequencing datasets in Amazon S3. Researcher access patterns are completely unpredictable: newly published datasets experience heavy daily downloads for weeks, then go untouched for months, and suddenly experience burst queries when cited in new papers. The team wants automatic storage cost optimization without paying per-GB retrieval fees or writing custom analytics scripts. Which S3 storage class is optimal?",
+        options: [
+          "S3 Intelligent-Tiering",
+          "S3 Standard-IA",
+          "S3 One Zone-IA",
+          "S3 Glacier Flexible Retrieval"
+        ],
+        answers: [0],
+        explanation: "Amazon S3 Intelligent-Tiering automatically monitors object access patterns and moves data between Frequent, Infrequent, and Archive Instant Access tiers with zero retrieval fees and no minimum storage duration penalties—making it ideal for unpredictable or changing access patterns."
+      },
+      {
+        id: 38,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon EFS vs. Amazon EBS vs. Amazon S3",
+        question: "A content management system runs on a fleet of 30 Linux Amazon EC2 instances spread across three Availability Zones behind an Application Load Balancer. Whenever an editor uploads a plugin or template file, all 30 EC2 instances must immediately read and write the shared POSIX file hierarchy concurrently with strong consistency. Which storage service should the architect mount?",
+        options: [
+          "Amazon Elastic File System (Amazon EFS)",
+          "Amazon Elastic Block Store (Amazon EBS gp3) with Multi-Attach",
+          "Amazon S3 Glacier Instant Retrieval",
+          "EC2 Instance Store"
+        ],
+        answers: [0],
+        explanation: "Amazon EFS provides a serverless, elastic NFSv4 shared file system that can be mounted concurrently by hundreds or thousands of Linux EC2 instances across multiple Availability Zones. EBS Multi-Attach (B) is limited to a single Availability Zone and supports up to 16 Nitro instances requiring a cluster-aware file system."
+      },
+      {
+        id: 39,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Amazon S3 Lifecycle Policies & Versioning",
+        question: "A financial institution stores daily audit logs in Amazon S3. Compliance rules mandate that: (1) accidental deletions or overwrites must be recoverable, (2) objects must move to S3 Standard-IA after 30 days and S3 Glacier Deep Archive after 365 days, and (3) noncurrent (older) object versions must be permanently purged after 7 years. Which TWO S3 features must be configured together? (Select TWO.)",
+        options: [
+          "Enable S3 Versioning on the bucket to retain noncurrent versions and protect against accidental deletes.",
+          "Configure S3 Lifecycle rules with Transition actions (30 days to Standard-IA, 365 days to Glacier Deep Archive) and NoncurrentVersionExpiration actions (2,555 days).",
+          "Enable S3 Transfer Acceleration to automatically compress objects after 30 days.",
+          "Switch the bucket to S3 One Zone-IA to prevent accidental deletion.",
+          "Attach an Elastic IP address to the S3 bucket."
+        ],
+        answers: [0, 1],
+        explanation: "S3 Versioning (A) preserves previous object versions and inserts delete markers rather than permanently removing deleted objects. S3 Lifecycle policies (B) automate storage class transitions over time and clean up expired noncurrent versions to control long-term storage costs."
+      },
+      {
+        id: 40,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon EBS Volume Types — gp3 vs. io2 vs. st1",
+        question: "A payment gateway runs a high-throughput transactional PostgreSQL database on Amazon EC2 requiring 45,000 sustained random IOPS, sub-millisecond latency, and 99.999% storage volume durability. Which Amazon EBS volume type should the architect provision?",
+        options: [
+          "Provisioned IOPS SSD (io2)",
+          "Throughput Optimized HDD (st1)",
+          "Cold HDD (sc1)",
+          "General Purpose SSD (gp3) at baseline default settings"
+        ],
+        answers: [0],
+        explanation: "Provisioned IOPS SSD (io2) is engineered for mission-critical, I/O-intensive transactional databases, delivering up to 64,000 IOPS per volume, sub-millisecond latency, and 99.999% durability (100x higher durability than gp3/gp2). HDD types (st1/sc1) are unsuitable for high random IOPS."
+      },
+      {
+        id: 41,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Glacier Storage Classes & Retrieval Tiers",
+        question: "A hospital archives high-resolution MRI scans in Amazon S3 after 6 months to minimize storage costs. Although scans are accessed less than once a year, when a patient arrives in the emergency room, physicians require immediate millisecond retrieval of the archived scan. Which S3 storage class meets both cost and retrieval requirements?",
+        options: [
+          "S3 Glacier Instant Retrieval",
+          "S3 Glacier Flexible Retrieval",
+          "S3 Glacier Deep Archive",
+          "S3 Standard"
+        ],
+        answers: [0],
+        explanation: "S3 Glacier Instant Retrieval delivers archive-level storage pricing (up to 68% cheaper than S3 Standard-IA) while still providing immediate millisecond retrieval—built specifically for rarely accessed medical images, news archives, and user-generated content."
+      },
+      {
+        id: 42,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Glacier Deep Archive",
+        question: "A securities brokerage must retain immutable trade records for 10 years to satisfy SEC Rule 17a-4 regulations. Once archived, records are almost never retrieved, and regulatory audits allow up to 48 hours to produce requested files. Which S3 storage class provides the lowest possible storage cost?",
+        options: [
+          "S3 Glacier Deep Archive",
+          "S3 Glacier Instant Retrieval",
+          "S3 Standard-IA",
+          "S3 One Zone-IA"
+        ],
+        answers: [0],
+        explanation: "Amazon S3 Glacier Deep Archive is the lowest-cost storage class in AWS, designed for 7–10+ year regulatory retention where Standard (12 hours) or Bulk (48 hours) retrieval times are acceptable."
+      },
+      {
+        id: 43,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "multi",
+        requiredCount: 3,
+        topic: "Amazon EBS Snapshots, Encryption & Cross-AZ/Region Architecture",
+        question: "An operations team manages a unencrypted 2 TB Amazon EBS volume attached to an EC2 instance in us-east-1a. They need to encrypt the volume using AWS KMS, move a copy to us-east-1b for local testing, and replicate a disaster recovery copy to eu-west-1. Which THREE steps are required? (Select THREE.)",
+        options: [
+          "Create an EBS Snapshot of the unencrypted volume in us-east-1.",
+          "Copy the snapshot while enabling AWS KMS encryption, and copy the encrypted snapshot to eu-west-1.",
+          "Create new EBS volumes from the encrypted snapshots in us-east-1b and eu-west-1 respectively.",
+          "Directly toggle the 'Encrypted: True' flag on the live unencrypted EBS volume without taking a snapshot.",
+          "Detach the live EBS volume in us-east-1a and attach it directly to an EC2 instance in eu-west-1."
+        ],
+        answers: [0, 1, 2],
+        explanation: "EBS volumes are locked to a single Availability Zone and cannot be encrypted in-place (D, E). To encrypt and move an EBS volume across AZs or Regions, you must create a snapshot (A), copy it with KMS encryption enabled and replicate to the target Region (B), and restore new EBS volumes in the target AZs (C)."
+      },
+      {
+        id: 44,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Storage Classes — One Zone-IA",
+        question: "A media transcoding pipeline generates watermarked preview thumbnails from master 4K videos stored in S3 Standard. The thumbnails are accessed infrequently after the first week, can be regenerated within seconds from the master videos if lost, and the team wants the lowest-cost millisecond-access S3 storage class. Which class should they choose?",
+        options: [
+          "S3 One Zone-IA",
+          "S3 Standard",
+          "S3 Glacier Deep Archive",
+          "S3 Intelligent-Tiering"
+        ],
+        answers: [0],
+        explanation: "S3 One Zone-IA stores infrequently accessed data in a single Availability Zone at 20% lower cost than S3 Standard-IA while preserving millisecond retrieval—making it ideal for easily reproducible secondary data like thumbnails."
+      },
+      {
+        id: 45,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon EBS Volume Types — Throughput Optimized HDD (st1)",
+        question: "An Apache Kafka log-streaming cluster running on Amazon EC2 performs large, sequential read/write operations at 450 MB/s per node, with minimal random I/O. The architect wants to minimize block storage costs without degrading sequential throughput. Which EBS volume type is best suited?",
+        options: [
+          "Throughput Optimized HDD (st1)",
+          "Provisioned IOPS SSD (io2)",
+          "General Purpose SSD (gp3)",
+          "Cold HDD (sc1)"
+        ],
+        answers: [0],
+        explanation: "Throughput Optimized HDD (st1) is a low-cost magnetic EBS volume specifically engineered for frequently accessed, throughput-intensive sequential workloads such as Apache Kafka, big data, and data warehouses (up to 500 MB/s per volume)."
+      },
+      {
+        id: 46,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Amazon EFS Storage Classes & Performance Modes",
+        question: "A software company uses Amazon EFS to store shared build artifacts accessed by Linux CI runners across multiple AZs. Analysis shows that 85% of build artifacts are never accessed again after 14 days, though they must remain immediately accessible via the same file path if a historical build is re-run. Which TWO EFS features reduce storage costs by up to 92%? (Select TWO.)",
+        options: [
+          "Enable EFS Lifecycle Management to automatically transition files not accessed for 14 days to EFS Infrequent Access (EFS IA).",
+          "Use EFS Intelligent-Tiering so files are automatically moved between EFS Standard and EFS IA based on access.",
+          "Convert the EFS file system into an EBS sc1 volume.",
+          "Disable Multi-AZ mount targets and store all files in EC2 instance memory.",
+          "Use S3 Transfer Acceleration on the EFS mount target."
+        ],
+        answers: [0, 1],
+        explanation: "EFS Lifecycle Management (A) and EFS Intelligent-Tiering (B) automatically move infrequently accessed files from EFS Standard to EFS Infrequent Access (up to 92% lower cost) transparently under the same POSIX file system namespace."
+      },
+      {
+        id: 47,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Security — Block Public Access & Encryption",
+        question: "A compliance audit discovers that multiple project teams manage their own S3 buckets within a single AWS account, creating a risk that an engineer might accidentally apply a bucket policy granting 'Principal: \"*\"' public read access. How can the security team enforce a single account-wide control that overrides any public bucket policy or ACL?",
+        options: [
+          "Enable Amazon S3 Block Public Access at the AWS account level.",
+          "Enable S3 Versioning on every bucket.",
+          "Transition all buckets to S3 Glacier Flexible Retrieval.",
+          "Attach an Elastic IP address to the S3 VPC endpoint."
+        ],
+        answers: [0],
+        explanation: "Enabling S3 Block Public Access at the AWS account level enforces an overarching guardrail across all existing and future buckets in that account, overriding any permissive bucket policies or ACLs."
+      },
+      {
+        id: 48,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Amazon S3 Lifecycle Policies — Minimum Storage Duration Trap",
+        question: "A developer configures an S3 Lifecycle rule that transitions small 4 KB JSON log files from S3 Standard to S3 Standard-IA after 3 days, and then deletes them after 15 days. Instead of saving money, the monthly S3 bill increases. What caused this cost increase?",
+        options: [
+          "S3 Standard-IA enforces a 30-day minimum storage duration charge and a 128 KB minimum billable object size, plus per-object transition fees.",
+          "S3 Lifecycle rules cannot transition JSON files.",
+          "S3 Standard-IA stores 10 copies of every object across 10 AWS Regions.",
+          "Deleting objects before 30 days triggers an AWS KMS penalty fee."
+        ],
+        answers: [0],
+        explanation: "S3 Standard-IA and One Zone-IA charge a minimum 30-day storage duration (deleting at day 15 still incurs 30 days of charges), enforce a 128 KB minimum billable object size (4 KB files are billed as 128 KB), and charge per-1,000-object lifecycle transition requests."
+      },
+      {
+        id: 49,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "multi",
+        requiredCount: 2,
+        topic: "Amazon S3 — Performance & Large Object Uploads",
+        question: "An autonomous vehicle company uploads 500 GB raw sensor telemetry archives from field test hubs directly into an Amazon S3 bucket over high-bandwidth fiber links. Uploads occasionally time out on single-stream HTTP PUTs, and they want maximum throughput and resilience against network blips. Which TWO S3 capabilities should they use? (Select TWO.)",
+        options: [
+          "Use Amazon S3 Multipart Upload to split the 500 GB file into parallel parts (required for objects > 5 GB, up to 5 TB max).",
+          "Enable Amazon S3 Transfer Acceleration if field hubs are geographically distant from the target S3 Region to route traffic over AWS Edge Locations.",
+          "Upload the 500 GB file in a single synchronous HTTP PUT request.",
+          "Use Amazon EBS snapshots instead of S3 for object uploads.",
+          "Disable HTTPS/TLS to eliminate encryption overhead."
+        ],
+        answers: [0, 1],
+        explanation: "A single S3 PUT operation is capped at 5 GB; objects up to 5 TB require S3 Multipart Upload (A), which uploads chunks in parallel and retries only failed parts. S3 Transfer Acceleration (B) routes uploads via the nearest CloudFront Edge Location over the optimized AWS backbone."
+      },
+      {
+        id: 50,
+        domain: "co2-storage",
+        domainLabel: "CO2 • Storage",
+        type: "single",
+        requiredCount: 1,
+        topic: "Storage Architecture Synthesis — EFS vs. EBS vs. S3",
+        question: "A financial analytics application has three distinct storage needs: (1) a boot volume and high-IOPS local transactional journal for a single EC2 node, (2) a shared POSIX configuration directory mounted simultaneously by 20 Linux worker EC2 instances across 3 AZs, and (3) a 500 TB immutable data lake queried via HTTP APIs. Which combination of AWS storage services maps cleanly to (1), (2), and (3)?",
+        options: [
+          "(1) Amazon EBS, (2) Amazon EFS, (3) Amazon S3",
+          "(1) Amazon EFS, (2) Amazon S3, (3) Amazon EBS",
+          "(1) Amazon S3, (2) Amazon EBS, (3) Amazon EFS",
+          "(1) Amazon Glacier, (2) Amazon EBS, (3) Amazon EFS"
+        ],
+        answers: [0],
+        explanation: "(1) Amazon EBS provides low-latency, single-AZ block storage for EC2 boot volumes and transactional journals; (2) Amazon EFS provides multi-AZ shared POSIX NFS storage across fleets of Linux EC2 instances; and (3) Amazon S3 provides virtually unlimited, 11-nines durable object storage for data lakes."
+      }
+    ];
+
+    // Application State
+    const state = {
+      // activeQuestions holds the current working order (default or shuffled) of all 50 questions
+      activeQuestions: [],
+      // userAnswers: { [questionId]: number[] } -> for single-choice: [idx], for multi-select: sorted array of selected indices once submitted
+      userAnswers: {},
+      // draftSelections: { [questionId]: number[] } -> temporary checkbox selections for multi-select before clicking "Check Answer"
+      draftSelections: {},
+      activeFilter: 'all', // 'all' | 'co1' | 'co2-compute' | 'co2-storage' | 'multiselect' | 'unanswered' | 'incorrect'
+      currentQuestionId: 1
+    };
+
+    // DOM Elements
+    const el = {
+      statCorrect: document.getElementById('stat-correct'),
+      statAnswered: document.getElementById('stat-answered'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      progressBar: document.getElementById('progress-bar'),
+      themeToggle: document.getElementById('theme-toggle'),
+      btnResetOpen: document.getElementById('btn-reset-open'),
+      filterPills: document.querySelectorAll('.filter-pill'),
+      countAll: document.getElementById('count-all'),
+      countCo1: document.getElementById('count-co1'),
+      countCo2Compute: document.getElementById('count-co2-compute'),
+      countCo2Storage: document.getElementById('count-co2-storage'),
+      countMultiselect: document.getElementById('count-multiselect'),
+      countUnanswered: document.getElementById('count-unanswered'),
+      countIncorrect: document.getElementById('count-incorrect'),
+      questionCard: document.getElementById('question-card'),
+      emptyState: document.getElementById('empty-state'),
+      emptyTitle: document.getElementById('empty-title'),
+      emptyDesc: document.getElementById('empty-desc'),
+      btnShowAll: document.getElementById('btn-show-all'),
+      questionContent: document.getElementById('question-content'),
+      qNumberBadge: document.getElementById('q-number-badge'),
+      qDomainBadge: document.getElementById('q-domain-badge'),
+      qTypeBadge: document.getElementById('q-type-badge'),
+      qStatusBadge: document.getElementById('q-status-badge'),
+      qTopic: document.getElementById('q-topic'),
+      qText: document.getElementById('q-text'),
+      multiselectInstruction: document.getElementById('multiselect-instruction'),
+      multiselectPromptText: document.getElementById('multiselect-prompt-text'),
+      multiselectCounter: document.getElementById('multiselect-counter'),
+      optionsContainer: document.getElementById('options-container'),
+      multiselectSubmitBar: document.getElementById('multiselect-submit-bar'),
+      multiselectHint: document.getElementById('multiselect-hint'),
+      btnCheckMulti: document.getElementById('btn-check-multi'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackHeading: document.getElementById('feedback-heading'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+      btnPrev: document.getElementById('btn-prev'),
+      filteredPosition: document.getElementById('filtered-position'),
+      btnNext: document.getElementById('btn-next'),
+      legendCorrect: document.getElementById('legend-correct'),
+      legendIncorrect: document.getElementById('legend-incorrect'),
+      legendUnanswered: document.getElementById('legend-unanswered'),
+      paletteGrid: document.getElementById('palette-grid'),
+      benchmarkStatus: document.getElementById('benchmark-status'),
+      benchmarkBar: document.getElementById('benchmark-bar'),
+      resetModal: document.getElementById('reset-modal'),
+      btnResetCancel: document.getElementById('btn-reset-cancel'),
+      btnResetConfirm: document.getElementById('btn-reset-confirm')
+    };
+
+    // Fisher-Yates In-Place Array Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Clone original QUESTIONS array cleanly
+    function cloneDefaultQuestions() {
+      return QUESTIONS.map(q => ({
+        ...q,
+        options: [...q.options],
+        answers: [...q.answers]
+      }));
+    }
+
+    // Shuffle both question order and each question's options while remapping correct answer indices
+    function generateShuffledQuestions() {
+      const shuffledOrder = shuffleArray(cloneDefaultQuestions());
+      return shuffledOrder.map((q, index) => {
+        // Pair each option with its original index so we can remap q.answers accurately
+        const indexedOptions = q.options.map((text, origIdx) => ({ text, origIdx }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+
+        const newOptions = shuffledOptions.map(item => item.text);
+        const newAnswers = q.answers
+          .map(origAnsIdx => shuffledOptions.findIndex(item => item.origIdx === origAnsIdx))
+          .sort((a, b) => a - b);
+
+        return {
+          ...q,
+          id: index + 1, // Re-index 1..50 cleanly for Question Badges & Palette Grid
+          options: newOptions,
+          answers: newAnswers
+        };
+      });
+    }
+
+    // Exact Array Match Helper (SAA-C03 requires exact match for multi-select)
+    function isQuestionCorrect(q, submittedArr) {
+      if (!Array.isArray(submittedArr) || submittedArr.length !== q.answers.length) return false;
+      const sortedSub = [...submittedArr].sort((a, b) => a - b);
+      const sortedAns = [...q.answers].sort((a, b) => a - b);
+      return sortedSub.every((val, idx) => val === sortedAns[idx]);
+    }
+
+    // Theme Initialization
+    function initTheme() {
+      const savedTheme = localStorage.getItem('saa_c03_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    el.themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('saa_c03_theme', isDark ? 'dark' : 'light');
+    });
+
+    // LocalStorage Persistence
+    function loadProgress() {
+      try {
+        const savedQuestions = localStorage.getItem('saa_c03_questions_v1');
+        if (savedQuestions) {
+          const parsed = JSON.parse(savedQuestions);
+          if (Array.isArray(parsed) && parsed.length === QUESTIONS.length) {
+            state.activeQuestions = parsed;
+          } else {
+            state.activeQuestions = cloneDefaultQuestions();
+          }
+        } else {
+          state.activeQuestions = cloneDefaultQuestions();
+        }
+
+        const saved = localStorage.getItem('saa_c03_answers_v1');
+        if (saved) {
+          state.userAnswers = JSON.parse(saved);
+        }
+      } catch (e) {
+        state.activeQuestions = cloneDefaultQuestions();
+        state.userAnswers = {};
+      }
+      if (state.activeQuestions.length > 0) {
+        state.currentQuestionId = state.activeQuestions[0].id;
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('saa_c03_questions_v1', JSON.stringify(state.activeQuestions));
+        localStorage.setItem('saa_c03_answers_v1', JSON.stringify(state.userAnswers));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // Filtering Logic
+    function getFilteredQuestions() {
+      const source = state.activeQuestions;
+      switch (state.activeFilter) {
+        case 'co1':
+          return source.filter(q => q.domain === 'co1');
+        case 'co2-compute':
+          return source.filter(q => q.domain === 'co2-compute');
+        case 'co2-storage':
+          return source.filter(q => q.domain === 'co2-storage');
+        case 'multiselect':
+          return source.filter(q => q.type === 'multi');
+        case 'unanswered':
+          return source.filter(q => state.userAnswers[q.id] === undefined);
+        case 'incorrect':
+          return source.filter(q => state.userAnswers[q.id] !== undefined && !isQuestionCorrect(q, state.userAnswers[q.id]));
+        case 'all':
+        default:
+          return source;
+      }
+    }
+
+    // Update Header Scoreboard, Filter Counts, and 72% Benchmark
+    function updateStats() {
+      const source = state.activeQuestions;
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+      let totalIncorrect = 0;
+
+      source.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        if (ans !== undefined) {
+          totalAnswered++;
+          if (isQuestionCorrect(q, ans)) {
+            totalCorrect++;
+          } else {
+            totalIncorrect++;
+          }
+        }
+      });
+
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      const completionPct = Math.round((totalAnswered / source.length) * 100);
+
+      el.statCorrect.textContent = totalCorrect;
+      el.statAnswered.textContent = totalAnswered;
+      el.statAccuracy.textContent = `${accuracy}%`;
+      el.progressBar.style.width = `${completionPct}%`;
+
+      el.legendCorrect.textContent = totalCorrect;
+      el.legendIncorrect.textContent = totalIncorrect;
+      el.legendUnanswered.textContent = source.length - totalAnswered;
+
+      // Update Filter Pill Badges
+      el.countAll.textContent = source.length;
+      el.countCo1.textContent = source.filter(q => q.domain === 'co1').length;
+      el.countCo2Compute.textContent = source.filter(q => q.domain === 'co2-compute').length;
+      el.countCo2Storage.textContent = source.filter(q => q.domain === 'co2-storage').length;
+      el.countMultiselect.textContent = source.filter(q => q.type === 'multi').length;
+      el.countUnanswered.textContent = source.length - totalAnswered;
+      el.countIncorrect.textContent = totalIncorrect;
+
+      // Update 72% SAA-C03 Benchmark Bar
+      const overallScorePct = Math.round((totalCorrect / source.length) * 100);
+      el.benchmarkBar.style.width = `${overallScorePct}%`;
+      if (totalAnswered === 0) {
+        el.benchmarkStatus.textContent = 'Not Started';
+        el.benchmarkStatus.className = 'font-bold text-slate-700 dark:text-slate-300';
+      } else if (overallScorePct >= 72) {
+        el.benchmarkStatus.textContent = `${overallScorePct}% (Passing)`;
+        el.benchmarkStatus.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+      } else {
+        el.benchmarkStatus.textContent = `${overallScorePct}% (Below 72%)`;
+        el.benchmarkStatus.className = 'font-bold text-amber-600 dark:text-amber-400';
+      }
+    }
+
+    // Sync Filter Pill Visual Styling
+    function syncFilterPillUI() {
+      el.filterPills.forEach(pill => {
+        const isActive = pill.dataset.filter === state.activeFilter;
+        if (isActive) {
+          pill.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-white dark:bg-blue-600 dark:text-white';
+        } else {
+          pill.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700';
+        }
+      });
+    }
+
+    // Render Right Sidebar 50-Question Navigation Grid
+    function renderPalette() {
+      const source = state.activeQuestions;
+      const filtered = getFilteredQuestions();
+      const filteredIds = new Set(filtered.map(q => q.id));
+
+      el.paletteGrid.innerHTML = '';
+      source.forEach(q => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const ans = state.userAnswers[q.id];
+        const isCurrent = q.id === state.currentQuestionId;
+        const inFilter = filteredIds.has(q.id);
+
+        let colorClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        if (ans !== undefined) {
+          if (isQuestionCorrect(q, ans)) {
+            colorClass = 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600';
+          } else {
+            colorClass = 'bg-rose-500 text-white border-rose-600 hover:bg-rose-600';
+          }
+        }
+
+        const ringClass = isCurrent ? 'ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900' : '';
+        const dimClass = !inFilter ? 'opacity-35' : '';
+
+        btn.className = `relative h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center ${colorClass} ${ringClass} ${dimClass}`;
+        btn.textContent = q.id;
+
+        if (q.type === 'multi') {
+          const badge = document.createElement('span');
+          badge.className = 'absolute -top-1 -right-1 px-1 rounded bg-purple-600 text-white text-[8px] font-extrabold leading-tight shadow-sm';
+          badge.textContent = `${q.requiredCount}x`;
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', () => {
+          if (!inFilter) {
+            state.activeFilter = 'all';
+            syncFilterPillUI();
+          }
+          state.currentQuestionId = q.id;
+          renderAll();
+        });
+
+        el.paletteGrid.appendChild(btn);
+      });
+    }
+
+    // Render Active Question Card
+    function renderQuestion() {
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        el.emptyState.classList.remove('hidden');
+        el.questionContent.classList.add('hidden');
+        el.btnPrev.disabled = true;
+        el.btnNext.disabled = true;
+        el.filteredPosition.textContent = '0 / 0';
+
+        if (state.activeFilter === 'incorrect') {
+          el.emptyTitle.textContent = 'Zero Incorrect Answers!';
+          el.emptyDesc.textContent = 'You have no wrong answers to review right now. Great job!';
+        } else if (state.activeFilter === 'unanswered') {
+          el.emptyTitle.textContent = 'All 50 Questions Completed!';
+          el.emptyDesc.textContent = 'You have answered every question. Switch to "All" or "Incorrect Review" to inspect results.';
+        } else {
+          el.emptyTitle.textContent = 'No questions match this filter';
+          el.emptyDesc.textContent = 'Switch back to "All" to continue practicing.';
+        }
+        return;
+      }
+
+      el.emptyState.classList.add('hidden');
+      el.questionContent.classList.remove('hidden');
+
+      let currentIndex = filtered.findIndex(q => q.id === state.currentQuestionId);
+      if (currentIndex === -1) {
+        currentIndex = 0;
+        state.currentQuestionId = filtered[0].id;
+      }
+
+      const q = filtered[currentIndex];
+      const submittedAns = state.userAnswers[q.id];
+      const isAnswered = submittedAns !== undefined;
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      // Metadata Badges
+      el.qNumberBadge.textContent = `Question ${q.id} of ${state.activeQuestions.length}`;
+      el.qDomainBadge.textContent = q.domainLabel;
+      el.qTopic.textContent = q.topic;
+      el.qText.textContent = q.question;
+
+      if (q.type === 'multi') {
+        const countWord = q.requiredCount === 2 ? 'TWO' : 'THREE';
+        el.qTypeBadge.textContent = `Multi-Select (Select ${countWord})`;
+        el.qTypeBadge.className = 'px-3 py-1 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 font-bold text-xs';
+      } else {
+        el.qTypeBadge.textContent = 'Single-Choice';
+        el.qTypeBadge.className = 'px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold text-xs';
+      }
+
+      if (!isAnswered) {
+        el.qStatusBadge.textContent = 'Not Answered';
+        el.qStatusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+      } else if (isQuestionCorrect(q, submittedAns)) {
+        el.qStatusBadge.textContent = 'Correct (+1)';
+        el.qStatusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+      } else {
+        el.qStatusBadge.textContent = 'Incorrect (0)';
+        el.qStatusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300';
+      }
+
+      // Multi-select instruction bar & submit controls
+      const currentDraft = state.draftSelections[q.id] || [];
+      if (q.type === 'multi' && !isAnswered) {
+        const countWord = q.requiredCount === 2 ? 'TWO' : 'THREE';
+        el.multiselectInstruction.classList.remove('hidden');
+        el.multiselectPromptText.textContent = `Select ${countWord} options, then click Check Answer.`;
+        el.multiselectCounter.textContent = `Selected: ${currentDraft.length} / ${q.requiredCount}`;
+        el.multiselectSubmitBar.classList.remove('hidden');
+        el.btnCheckMulti.disabled = currentDraft.length !== q.requiredCount;
+      } else {
+        el.multiselectInstruction.classList.add('hidden');
+        el.multiselectSubmitBar.classList.add('hidden');
+      }
+
+      // Render Options
+      el.optionsContainer.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isAnswered;
+
+        const isCorrectOpt = q.answers.includes(idx);
+        const isUserSelected = isAnswered
+          ? submittedAns.includes(idx)
+          : currentDraft.includes(idx);
+
+        let containerStyle = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/20';
+        let badgeStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        let statusTag = '';
+
+        if (!isAnswered && isUserSelected) {
+          containerStyle = 'border-purple-500 dark:border-purple-500 bg-purple-50/70 dark:bg-purple-950/30 ring-1 ring-purple-500';
+          badgeStyle = 'bg-purple-600 text-white border-purple-600';
+        } else if (isAnswered) {
+          if (isCorrectOpt && isUserSelected) {
+            containerStyle = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600 text-white">Your Correct Choice</span>';
+          } else if (isCorrectOpt && !isUserSelected) {
+            containerStyle = 'border-emerald-500 border-dashed bg-emerald-50/50 dark:bg-emerald-950/25 text-emerald-950 dark:text-emerald-100';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">Correct Answer</span>';
+          } else if (!isCorrectOpt && isUserSelected) {
+            containerStyle = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-600 text-white">Incorrect Choice</span>';
+          } else {
+            containerStyle = 'border-slate-200 dark:border-slate-800 opacity-60';
+          }
+        }
+
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start sm:items-center gap-3 ${containerStyle}`;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors ${badgeStyle}">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-[15px] leading-snug font-medium flex-1">${optText}</span>
+          ${statusTag}
+        `;
+
+        btn.addEventListener('click', () => {
+          if (isAnswered) return;
+
+          if (q.type === 'single') {
+            state.userAnswers[q.id] = [idx];
+            saveProgress();
+            renderAll();
+          } else {
+            const draft = state.draftSelections[q.id] ? [...state.draftSelections[q.id]] : [];
+            const existingPos = draft.indexOf(idx);
+            if (existingPos !== -1) {
+              draft.splice(existingPos, 1);
+            } else {
+              if (draft.length >= q.requiredCount) {
+                draft.shift();
+              }
+              draft.push(idx);
+            }
+            state.draftSelections[q.id] = draft;
+            renderQuestion();
+          }
+        });
+
+        el.optionsContainer.appendChild(btn);
+      });
+
+      // Feedback & Architectural Explanation Box
+      if (isAnswered) {
+        const correct = isQuestionCorrect(q, submittedAns);
+        const correctLetters = q.answers.map(i => letters[i]).join(', ');
+        el.feedbackBox.classList.remove('hidden');
+
+        if (correct) {
+          el.feedbackBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 animate-fade-in';
+          el.feedbackIcon.className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+          el.feedbackIcon.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+          el.feedbackHeading.className = 'text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-300 mb-1.5';
+          el.feedbackHeading.textContent = `Correct! (${correctLetters})`;
+        } else {
+          el.feedbackBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-950/30 animate-fade-in';
+          el.feedbackIcon.className = 'w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+          el.feedbackIcon.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+          el.feedbackHeading.className = 'text-sm sm:text-base font-bold text-rose-800 dark:text-rose-300 mb-1.5';
+          el.feedbackHeading.textContent = `Incorrect — Correct Answer: ${correctLetters}`;
+        }
+
+        el.feedbackExplanation.textContent = q.explanation;
+      } else {
+        el.feedbackBox.classList.add('hidden');
+      }
+
+      // Pagination State
+      el.filteredPosition.textContent = `${currentIndex + 1} / ${filtered.length}`;
+      el.btnPrev.disabled = currentIndex === 0;
+      el.btnNext.disabled = currentIndex === filtered.length - 1;
+    }
+
+    function renderAll() {
+      updateStats();
+      renderPalette();
+      renderQuestion();
+    }
+
+    // Multi-Select Submit Handler
+    el.btnCheckMulti.addEventListener('click', () => {
+      const q = state.activeQuestions.find(item => item.id === state.currentQuestionId);
+      if (!q || q.type !== 'multi' || state.userAnswers[q.id] !== undefined) return;
+      const draft = state.draftSelections[q.id] || [];
+      if (draft.length !== q.requiredCount) return;
+
+      state.userAnswers[q.id] = [...draft].sort((a, b) => a - b);
+      delete state.draftSelections[q.id];
+      saveProgress();
+      renderAll();
+    });
+
+    // Filter Pills Handlers
+    el.filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        state.activeFilter = pill.dataset.filter;
+        syncFilterPillUI();
+        const filtered = getFilteredQuestions();
+        if (filtered.length > 0 && !filtered.some(q => q.id === state.currentQuestionId)) {
+          state.currentQuestionId = filtered[0].id;
+        }
+        renderAll();
+      });
+    });
+
+    el.btnShowAll.addEventListener('click', () => {
+      state.activeFilter = 'all';
+      syncFilterPillUI();
+      renderAll();
+    });
+
+    // Prev / Next Handlers
+    el.btnPrev.addEventListener('click', () => {
+      const filtered = getFilteredQuestions();
+      const idx = filtered.findIndex(q => q.id === state.currentQuestionId);
+      if (idx > 0) {
+        state.currentQuestionId = filtered[idx - 1].id;
+        renderAll();
+      }
+    });
+
+    el.btnNext.addEventListener('click', () => {
+      const filtered = getFilteredQuestions();
+      const idx = filtered.findIndex(q => q.id === state.currentQuestionId);
+      if (idx !== -1 && idx < filtered.length - 1) {
+        state.currentQuestionId = filtered[idx + 1].id;
+        renderAll();
+      }
+    });
+
+    // Keyboard Shortcuts (A-E, Left/Right Arrows, Enter for Multi-Select)
+    document.addEventListener('keydown', (e) => {
+      if (!el.resetModal.classList.contains('hidden')) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      const filtered = getFilteredQuestions();
+      const idx = filtered.findIndex(q => q.id === state.currentQuestionId);
+      if (idx === -1) return;
+      const q = filtered[idx];
+
+      if (e.key === 'ArrowRight' && idx < filtered.length - 1) {
+        state.currentQuestionId = filtered[idx + 1].id;
+        renderAll();
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        state.currentQuestionId = filtered[idx - 1].id;
+        renderAll();
+      } else if (e.key === 'Enter' && q.type === 'multi' && state.userAnswers[q.id] === undefined) {
+        const draft = state.draftSelections[q.id] || [];
+        if (draft.length === q.requiredCount) {
+          el.btnCheckMulti.click();
+        }
+      } else {
+        const keyMap = { a: 0, b: 1, c: 2, d: 3, e: 4 };
+        const optIdx = keyMap[e.key.toLowerCase()];
+        if (optIdx !== undefined && optIdx < q.options.length && state.userAnswers[q.id] === undefined) {
+          const optionButtons = el.optionsContainer.querySelectorAll('button');
+          if (optionButtons[optIdx]) {
+            optionButtons[optIdx].click();
+          }
+        }
+      }
+    });
+
+    // Reset Modal Handlers
+    el.btnResetOpen.addEventListener('click', () => {
+      el.resetModal.classList.remove('hidden');
+      el.resetModal.classList.add('flex');
+    });
+
+    el.btnResetCancel.addEventListener('click', () => {
+      el.resetModal.classList.add('hidden');
+      el.resetModal.classList.remove('flex');
+    });
+
+    el.btnResetConfirm.addEventListener('click', () => {
+      state.activeQuestions = generateShuffledQuestions();
+      state.userAnswers = {};
+      state.draftSelections = {};
+      state.activeFilter = 'all';
+      state.currentQuestionId = state.activeQuestions[0].id;
+      syncFilterPillUI();
+      saveProgress();
+      el.resetModal.classList.add('hidden');
+      el.resetModal.classList.remove('flex');
+      renderAll();
+    });
+
+    // Boot App
+    initTheme();
+    loadProgress();
+    renderAll();
+  </script>
+</body>
+</html>
